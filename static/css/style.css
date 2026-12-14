@@ -1,0 +1,36 @@
+body {
+  background-color: #f4f6f8;
+  color: #1e293b;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bg-emerald {
+  background-color: #047857;
+}
+
+.text-emerald {
+  color: #047857;
+}
+
+.btn-emerald {
+  background-color: #047857;
+  border-color: #047857;
+  color: #ffffff;
+}
+
+.btn-emerald:hover,
+.btn-emerald:focus {
+  background-color: #065f46;
+  border-color: #065f46;
+  color: #ffffff;
+}
+
+.price-display {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+}
+
+.result-card {
+  position: sticky;
+  top: 1.5rem;
+}

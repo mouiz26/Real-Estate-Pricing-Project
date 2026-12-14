@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algeria House Price Predictor</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-emerald shadow-sm">
+    <div class="container">
+      <span class="navbar-brand fw-semibold mb-0 h1">
+        Algeria House Price Predictor
+      </span>
+      <span class="badge bg-light text-dark">ML Valuation (DZD)</span>
+    </div>
+  </nav>
+
+  <main class="container my-4 my-md-5">
+    <div class="row g-4 align-items-start">
+      <!-- Input Form -->
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4 p-md-5">
+            <h2 class="h4 fw-bold mb-1">Property Details</h2>
+            <p class="text-muted small mb-4">
+              Enter the house or apartment specifications below to estimate its market price in Algerian Dinars.
+            </p>
+
+            <form id="predictForm" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="wilaya_code" class="form-label fw-medium">Wilaya</label>
+                  <select id="wilaya_code" name="wilaya_code" class="form-select" required>
+                    <option value="16" selected>16 - Alger (Algiers)</option>
+                    <option value="31">31 - Oran</option>
+                    <option value="25">25 - Constantine</option>
+                    <option value="23">23 - Annaba</option>
+                    <option value="19">19 - Sétif</option>
+                    <option value="9">09 - Blida</option>
+                    <option value="6">06 - Béjaïa</option>
+                    <option value="42">42 - Tipaza</option>
+                    <option value="35">35 - Boumerdès</option>
+                    <option value="15">15 - Tizi Ouzou</option>
+                    <option value="13">13 - Tlemcen</option>
+                    <option value="27">27 - Mostaganem</option>
+                    <option value="22">22 - Sidi Bel Abbès</option>
+                    <option value="7">07 - Biskra</option>
+                    <option value="18">18 - Jijel</option>
+                    <option value="36">36 - El Tarf</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="property_type" class="form-label fw-medium">Property Type</label>
+                  <select id="property_type" name="property_type" class="form-select" required>
+                    <option value="0" selected>Apartment</option>
+                    <option value="1">Duplex / Townhouse</option>
+                    <option value="2">Villa</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="surface_m2" class="form-label fw-medium">Surface Area (m²)</label>
+                  <input type="number" id="surface_m2" name="surface_m2" class="form-control" min="20" max="1000" step="0.5" value="95" required />
+                </div>
+
+                <div class="col-md-4">
+                  <label for="rooms" class="form-label fw-medium">Rooms (F-count)</label>
+                  <input type="number" id="rooms" name="rooms" class="form-control" min="1" max="15" value="3" required />
+                </div>
+
+                <div class="col-md-4">
+                  <label for="bathrooms" class="form-label fw-medium">Bathrooms</label>
+                  <input type="number" id="bathrooms" name="bathrooms" class="form-control" min="1" max="8" value="1" required />
+                </div>
+
+                <div class="col-md-4">
+                  <label for="location_tier" class="form-label fw-medium">Neighborhood Tier (1–5)</label>
+                  <select id="location_tier" name="location_tier" class="form-select" required>
+                    <option value="1">1 - Peripheral / Rural</option>
+                    <option value="2">2 - Developing</option>
+                    <option value="3" selected>3 - Standard Urban</option>
+                    <option value="4">4 - Desirable</option>
+                    <option value="5">5 - Prime / Upscale</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="condition_score" class="form-label fw-medium">Condition (1–5)</label>
+                  <select id="condition_score" name="condition_score" class="form-select" required>
+                    <option value="1">1 - Heavy Renovation Needed</option>
+                    <option value="2">2 - Fair / Dated</option>
+                    <option value="3">3 - Good / Livable</option>
+                    <option value="4" selected>4 - Very Good / Modern</option>
+                    <option value="5">5 - Brand New / Luxury</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="floor" class="form-label fw-medium">Floor (0 = Ground)</label>
+                  <input type="number" id="floor" name="floor" class="form-control" min="0" max="30" value="2" required />
+                </div>
+
+                <div class="col-md-6">
+                  <label for="building_age_years" class="form-label fw-medium">Building Age (Years)</label>
+                  <input type="number" id="building_age_years" name="building_age_years" class="form-control" min="0" max="100" value="8" required />
+                </div>
+
+                <div class="col-md-6">
+                  <label for="distance_to_center_km" class="form-label fw-medium">Distance to City Center (km)</label>
+                  <input type="number" id="distance_to_center_km" name="distance_to_center_km" class="form-control" min="0.1" max="50" step="0.1" value="5.0" required />
+                </div>
+
+                <div class="col-12 mt-3">
+                  <label class="form-label fw-medium d-block mb-2">Amenities & Legal Status</label>
+                  <div class="row g-2">
+                    <div class="col-6 col-sm-3">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="has_elevator" name="has_elevator" />
+                        <label class="form-check-label" for="has_elevator">Elevator</label>
+                      </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="has_parking" name="has_parking" checked />
+                        <label class="form-check-label" for="has_parking">Parking</label>
+                      </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="has_garden_or_terrace" name="has_garden_or_terrace" />
+                        <label class="form-check-label" for="has_garden_or_terrace">Garden/Terrace</label>
+                      </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="has_legal_deed" name="has_legal_deed" checked />
+                        <label class="form-check-label" for="has_legal_deed">Acte / Livret</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid mt-4">
+                <button type="submit" id="submitBtn" class="btn btn-emerald btn-lg fw-semibold rounded-3">
+                  <span id="btnText">Predict House Price</span>
+                  <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction Output -->
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 result-card">
+          <div class="card-body p-4">
+            <h3 class="h5 fw-bold mb-3">Estimated Valuation</h3>
+
+            <div id="resultPlaceholder" class="text-muted py-4 text-center">
+              Fill in the property criteria and click <strong>Predict House Price</strong> to view the model's estimate.
+            </div>
+
+            <div id="resultBox" class="d-none">
+              <div class="price-display p-3 rounded-3 mb-3">
+                <div class="text-uppercase small fw-semibold text-emerald mb-1">Predicted Price</div>
+                <div id="priceDzd" class="fs-3 fw-bold text-dark">--</div>
+                <div id="priceCentimes" class="text-muted small mt-1">--</div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                <span class="text-muted small">Estimated Price / m²</span>
+                <span id="pricePerM2" class="fw-semibold text-dark">--</span>
+              </div>
+            </div>
+
+            <div id="errorBox" class="alert alert-danger mt-3 d-none mb-0" role="alert"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
