@@ -1,4 +1,4 @@
-# Algeria House Price Predictor (Flask + Bootstrap + scikit-learn)
+# Algeria House Price Predictor (scikit-learn)
 
 ## Setup & Run
 
